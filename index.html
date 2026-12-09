@@ -234,6 +234,43 @@ main{padding:0 14px}
   background:#0f172a;color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;
   pointer-events:none;transition:.22s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* spend-today card */
+.spend-card{margin-top:14px;border-radius:var(--r);padding:16px 16px 14px;color:#fff;
+  background:linear-gradient(150deg,#0b5f59 0%,#0f766e 55%,#0d9488 100%);
+  box-shadow:0 12px 28px rgba(15,118,110,.25);position:relative;overflow:hidden}
+.spend-card:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.13),transparent 70%);top:-70px;left:-40px;pointer-events:none}
+.sc-top{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;position:relative}
+.sc-top svg{width:19px;height:19px;stroke-width:2}
+.sc-big{font-size:36px;font-weight:800;direction:ltr;text-align:center;margin:8px 0 3px;letter-spacing:-.5px;line-height:1.1;position:relative}
+.sc-big small{font-size:18px;font-weight:700;opacity:.9}
+.sc-big.neg{color:#fecaca}
+.sc-eq{font-size:11.5px;line-height:1.65;text-align:center;opacity:.92;font-weight:600;position:relative;padding:0 2px}
+.sc-chips{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:2px}
+.sc-chips span{background:rgba(255,255,255,.12);border-radius:9px;padding:5px 7px;font-size:10.5px;font-weight:700;
+  display:flex;justify-content:space-between;gap:6px;align-items:center}
+.sc-chips span b{font-weight:700;opacity:.82;font-size:10px}
+.sc-chips span i{font-style:normal;direction:ltr;font-weight:800;font-size:11px}
+.sc-formula{margin-top:6px;font-size:10.5px;direction:ltr;font-weight:700;opacity:.85;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-row{display:flex;align-items:center;gap:8px;margin-top:11px;position:relative}
+.sc-pay{flex:1;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);color:#fff;
+  border-radius:12px;padding:8px 11px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sc-pay b{font-size:12px;font-weight:800}
+.sc-days{font-size:11px;font-weight:700;opacity:.85;white-space:nowrap}
+/* obligations */
+.obl-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.obl-row:last-child{border-bottom:0;padding-bottom:2px}
+.ol-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.ol-name{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol-sub{font-size:11.5px;color:var(--muted);font-weight:600}
+.ol-amt{font-size:14px;font-weight:800;direction:ltr;white-space:nowrap}
+.ol-amt small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.ol-acts{display:flex;gap:4px}
+.ol-acts button{width:32px;height:32px;border-radius:10px;background:#f1f4f9;color:#334155;display:flex;align-items:center;justify-content:center}
+.ol-acts button svg{width:16px;height:16px}
+.ol-acts button.del{background:#fdecec;color:var(--danger)}
+.seg3.seg2{grid-template-columns:1fr 1fr}
 </style>
 </head>
 <body>
@@ -367,13 +404,27 @@ main{padding:0 14px}
     </section>
     <!-- ACCOUNTS -->
     <section class="view" id="v-acc">
+      <div class="spend-card">
+        <div class="sc-top"><span data-ic="wallet"></span><span>تقدر تصرف كام النهاردة</span></div>
+        <div class="sc-big" id="scBig">0<small> ج.م</small></div>
+        <div class="sc-eq" id="scEq"></div>
+        <div class="sc-row">
+          <button class="sc-pay" id="scPayBtn"><span>يوم القبض</span><b id="scPayLbl">—</b></button>
+          <span class="sc-days" id="scDays"></span>
+        </div>
+      </div>
       <div class="acc-sum">
         <div class="lbl">إجمالي الحسابات</div>
         <div class="big" id="accTotal">0<small> ج.م</small></div>
         <div class="alt" id="accRate">الأسعار لسه مجاتش من النت</div>
       </div>
       <div id="accList"></div>
-      <p class="hint">الحسابات بتتحفظ على تليفونك بس. سعر الجنيه بيتحسب بسعر النهارده من النت.</p>
+      <div class="card">
+        <h2><span data-ic="loan"></span> الالتزامات اللي جايّة <span class="opt" id="oblTot"></span></h2>
+        <div id="oblList"></div>
+        <button class="btn ghost sm" id="oblAdd" style="margin-top:10px">+ ضيف التزام</button>
+      </div>
+      <p class="hint">الحسابات والالتزامات بتتحفظ على تليفونك بس. سعر الجنيه بيتحسب بسعر النهارده من النت.</p>
     </section>
   </main>
 
@@ -459,6 +510,48 @@ main{padding:0 14px}
   </div>
   <button class="btn sm" id="accSave">حفظ</button>
   <button class="btn ghost sm" id="accCancel">إلغاء</button>
+</div>
+<div class="sheet" id="oblSheet">
+  <div class="handle"></div>
+  <h3 id="oblSheetT">التزام جديد</h3>
+  <p>القسط اللي جاي: اسمه ومبلغه وتاريخه.</p>
+  <div class="field">
+    <label>الاسم</label>
+    <input id="oblName" type="text" maxlength="40" autocomplete="off" placeholder="مثال — عدّله: قسط العربية">
+  </div>
+  <div class="field">
+    <label>المبلغ (ج.م)</label>
+    <input id="oblAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+  </div>
+  <div class="field">
+    <label>تاريخ الاستحقاق</label>
+    <input id="oblDue" type="date">
+  </div>
+  <div class="field">
+    <label>عدد الأقساط المتبقية</label>
+    <input id="oblLeft" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+  </div>
+  <button class="btn sm" id="oblSave">حفظ</button>
+  <button class="btn ghost sm" id="oblCancel">إلغاء</button>
+</div>
+<div class="sheet" id="paySheet">
+  <div class="handle"></div>
+  <h3>يوم القبض</h3>
+  <p>الكارت بيحسب الأيام والالتزامات على أساس اليوم ده.</p>
+  <div class="seg3 seg2" id="paySeg">
+    <button data-m="day" class="on">يوم في الشهر</button>
+    <button data-m="date">تاريخ محدد</button>
+  </div>
+  <div class="field" id="payDayWrap">
+    <label>يوم القبض في الشهر (1 – 31)</label>
+    <input id="payDay" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="25">
+  </div>
+  <div class="field" id="payDateWrap" style="display:none">
+    <label>تاريخ القبض</label>
+    <input id="payDate" type="date">
+  </div>
+  <button class="btn sm" id="paySave">حفظ</button>
+  <button class="btn ghost sm" id="payCancel">إلغاء</button>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -986,6 +1079,175 @@ function saveAccForm(){
   saveAcc();closeAcc();renderAcc();
 }
 
+
+/* ---------- spend today ---------- */
+var LSB='masareef.plan.v1';
+function today0(){var d=new Date();d.setHours(0,0,0,0);return d;}
+function normPay(p){
+  p=p||{};
+  return {mode:(p.mode==='date'?'date':'day'),
+    day:Math.min(31,Math.max(1,parseInt(p.day,10)||25)),
+    date:(/^\d{4}-\d{2}-\d{2}$/.test(p.date||'')?p.date:dkey(new Date())),
+    ex:!!p.ex};
+}
+function normObl(o){
+  return {id:o.id||('o'+Date.now()+Math.random().toString(36).slice(2,5)),
+    name:String(o.name||''),amt:+o.amt||0,
+    due:(/^\d{4}-\d{2}-\d{2}$/.test(o.due||'')?o.due:dkey(new Date())),
+    left:Math.max(0,parseInt(o.left,10)||0),ex:!!o.ex};
+}
+function loadPlan(){
+  var p=null;
+  try{p=JSON.parse(localStorage.getItem(LSB));}catch(e){}
+  if(p&&typeof p==='object'&&(p.pay||Array.isArray(p.obl))){
+    return {pay:normPay(p.pay),obl:(Array.isArray(p.obl)?p.obl:[]).map(normObl)};
+  }
+  var d=new Date();d.setDate(d.getDate()+5);
+  return {pay:{mode:'day',day:25,date:dkey(d),ex:true},
+    obl:[{id:'o1',name:'قسط مثال — عدّله',amt:1500,due:dkey(d),left:6,ex:true}]};
+}
+var P=loadPlan();
+function savePlan(){try{localStorage.setItem(LSB,JSON.stringify(P));}catch(e){toast('مش قادر أحفظ على الجهاز');}}
+function nextPayday(){
+  var t=today0();
+  if(P.pay.mode==='date'){
+    var d=new Date(P.pay.date+'T00:00:00');
+    if(isNaN(d.getTime())) return {d:new Date(t.getTime()),late:true};
+    if(d.getTime()<t.getTime()) return {d:new Date(t.getTime()),late:true};
+    return {d:d};
+  }
+  var y=t.getFullYear(),m=t.getMonth(),day=P.pay.day;
+  function mk(yy,mm){
+    var last=new Date(yy,mm+1,0).getDate();
+    return new Date(yy,mm,Math.min(day,last));
+  }
+  var cand=mk(y,m);
+  if(cand.getTime()<t.getTime()) cand=mk(y,m+1);
+  return {d:cand};
+}
+function daysBetween(a,b){return Math.round((b.getTime()-a.getTime())/86400000);}
+function spentTodayEgp(){
+  var t=today0().getTime(),end=t+86400000,s=0;
+  S.items.forEach(function(it){if(it.t==='out'&&it.ts>=t&&it.ts<end) s+=inEGP(it);});
+  return s;
+}
+function oblBefore(limitMs){
+  var s=0;
+  P.obl.forEach(function(o){
+    var d=new Date(o.due+'T00:00:00');
+    if(!isNaN(d.getTime())&&d.getTime()<=limitMs) s+=o.amt;
+  });
+  return s;
+}
+function spendCalc(){
+  var avail=accTotalEgp().t, np=nextPayday(), limit=np.d.getTime();
+  var ob=oblBefore(limit);
+  var days=Math.max(1,daysBetween(today0(),np.d));
+  var spent=spentTodayEgp(), left=avail-ob;
+  return {avail:avail,ob:ob,days:days,spent:spent,left:left,per:(left/days)-spent,pay:np};
+}
+function renderSpend(){
+  var c=spendCalc(), big=$('scBig');
+  big.className='sc-big'+(c.per<0?' neg':'');
+  big.innerHTML=num(c.per,2)+'<small> ج.م</small>';
+  var dayTxt=(c.days===1?'يوم واحد':num(c.days,0)+' يوم');
+  var perDay=c.left/c.days;
+  $('scEq').innerHTML='<div class="sc-chips">'+
+    '<span><b>المتاح</b><i>'+num(c.avail,2)+'</i></span>'+
+    '<span><b>التزامات قبل القبض</b><i>'+num(c.ob,2)+'</i></span>'+
+    '<span><b>باقي أيام</b><i>'+num(c.days,0)+'</i></span>'+
+    '<span><b>اتصرف النهاردة</b><i>'+num(c.spent,2)+'</i></span></div>'+
+    '<div class="sc-formula">('+num(c.avail,2)+' - '+num(c.ob,2)+') / '+num(c.days,0)+' - '+num(c.spent,2)+' = '+num(c.per,2)+'</div>';
+  var txt=(P.pay.mode==='day'?('يوم '+num(P.pay.day,0)+' من كل شهر'):dkey(c.pay.d));
+  if(P.pay.ex) txt+=' · مثال — عدّله';
+  $('scPayLbl').textContent=txt;
+  $('scDays').textContent=c.pay.late?'القبض عدّى — عدّله':'باقي '+dayTxt;
+}
+function oblRow(o){
+  var sub='استحقاق '+o.due+' · '+(o.left>0?(num(o.left,0)+' قسط باقي'):'آخر قسط');
+  if(o.ex) sub+=' · مثال — عدّله';
+  return '<div class="obl-row"><div class="ol-main"><span class="ol-name">'+esc(o.name)+'</span>'+
+    '<span class="ol-sub">'+esc(sub)+'</span></div>'+
+    '<div class="ol-amt">'+num(o.amt,2)+'<small> ج.م</small></div>'+
+    '<div class="ol-acts"><button data-oedit="'+o.id+'" aria-label="تعديل">'+ic('pencil')+'</button>'+
+    '<button class="del" data-odel="'+o.id+'" aria-label="حذف">'+ic('trash')+'</button></div></div>';
+}
+function renderObl(){
+  var box=$('oblList'),tot=0;
+  if(!P.obl.length){
+    box.innerHTML='<p class="hint">مفيش التزامات مسجّلة. ضيف الأقساط اللي جايّة قبل يوم القبض.</p>';
+    $('oblTot').textContent='';return;
+  }
+  P.obl.forEach(function(o){tot+=o.amt;});
+  $('oblTot').textContent='إجمالي '+num(tot,2)+' ج.م';
+  box.innerHTML=P.obl.slice().sort(function(a,b){return a.due<b.due?-1:(a.due>b.due?1:0);}).map(oblRow).join('');
+  var es=box.querySelectorAll('[data-oedit]');
+  for(var i=0;i<es.length;i++) es[i].onclick=function(){openObl(this.getAttribute('data-oedit'));};
+  var ds=box.querySelectorAll('[data-odel]');
+  for(var j=0;j<ds.length;j++) ds[j].onclick=function(){
+    var id=this.getAttribute('data-odel'),nm='';
+    for(var k=0;k<P.obl.length;k++) if(P.obl[k].id===id) nm=P.obl[k].name;
+    if(!confirm('تحذف التزام «'+nm+'»؟')) return;
+    P.obl=P.obl.filter(function(x){return x.id!==id;});savePlan();renderObl();renderSpend();toast('اتحذف');
+  };
+}
+var oblEdit=null;
+function openObl(id){
+  oblEdit=null;
+  $('oblSheetT').textContent='التزام جديد';
+  $('oblName').value='';$('oblAmt').value='';$('oblLeft').value='';
+  var d=new Date();d.setDate(d.getDate()+5);$('oblDue').value=dkey(d);
+  if(id){
+    for(var i=0;i<P.obl.length;i++) if(P.obl[i].id===id){
+      var o=P.obl[i];oblEdit=id;
+      $('oblSheetT').textContent='تعديل الالتزام';
+      $('oblName').value=o.name;$('oblAmt').value=String(o.amt);
+      $('oblDue').value=o.due;$('oblLeft').value=String(o.left);
+    }
+  }
+  $('oblSheet').classList.add('on');$('backdrop').classList.add('on');
+}
+function closeObl(){$('oblSheet').classList.remove('on');$('backdrop').classList.remove('on');}
+function saveOblForm(){
+  var nm=$('oblName').value.trim();
+  if(!nm){toast('اكتب اسم الالتزام');$('oblName').focus();return;}
+  var amt=parseAmt($('oblAmt').value);
+  if(!isFinite(amt)||amt<0) amt=0;
+  var due=$('oblDue').value||dkey(new Date());
+  var left=parseInt($('oblLeft').value,10);if(!isFinite(left)||left<0) left=0;
+  if(oblEdit){
+    for(var i=0;i<P.obl.length;i++) if(P.obl[i].id===oblEdit){
+      P.obl[i].name=nm;P.obl[i].amt=amt;P.obl[i].due=due;P.obl[i].left=left;P.obl[i].ex=false;}
+    toast('اتعدّل ✅');
+  } else {
+    P.obl.push(normObl({name:nm,amt:amt,due:due,left:left}));
+    toast('اتضاف ✅');
+  }
+  savePlan();closeObl();renderObl();renderSpend();
+}
+function setPayMode(m){
+  var bs=$('paySeg').querySelectorAll('button');
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on',bs[i].getAttribute('data-m')===m);
+  $('payDayWrap').style.display=(m==='day')?'block':'none';
+  $('payDateWrap').style.display=(m==='date')?'block':'none';
+}
+function openPay(){
+  $('payDay').value=String(P.pay.day);
+  $('payDate').value=P.pay.date;
+  setPayMode(P.pay.mode);
+  $('paySheet').classList.add('on');$('backdrop').classList.add('on');
+}
+function closePay(){$('paySheet').classList.remove('on');$('backdrop').classList.remove('on');}
+function savePayForm(){
+  var mode=$('paySeg').querySelector('button.on').getAttribute('data-m');
+  var day=parseInt($('payDay').value,10);
+  if(!isFinite(day)||day<1||day>31){toast('اكتب يوم من 1 لـ 31');$('payDay').focus();return;}
+  var dt=$('payDate').value;
+  if(mode==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(dt||'')){toast('اختار تاريخ القبض');return;}
+  P.pay={mode:mode,day:day,date:(dt||P.pay.date),ex:false};
+  savePlan();closePay();renderSpend();toast('اتحفظ ✅');
+}
+
 /* ---------- export ---------- */
 function csvCell(s){s=String(s==null?'':s);return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
 function download(blob,name){
@@ -1030,7 +1292,7 @@ function mailSummary(){
   toast('بيفتح الإيميل…');
 }
 function backup(){
-  var data={app:'masareef',v:3,exported:new Date().toISOString(),rate:S.rate,fx:S.fx,items:S.items,accounts:A.list};
+  var data={app:'masareef',v:4,exported:new Date().toISOString(),rate:S.rate,fx:S.fx,items:S.items,accounts:A.list,plan:P};
   download(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),'masareef-backup-'+dkey(new Date())+'.json');
   toast('النسخة اتنزّلت ✅');
 }
@@ -1047,6 +1309,10 @@ function restore(file){
         localStorage.setItem(LSA,JSON.stringify({list:j.accounts}));
         A=loadAcc();
       }
+      if(j.plan&&typeof j.plan==='object'){
+        localStorage.setItem(LSB,JSON.stringify({pay:normPay(j.plan.pay),obl:(Array.isArray(j.plan.obl)?j.plan.obl:[]).map(normObl)}));
+        P=loadPlan();
+      }
       save();renderAll();toast('اترجعت ✅ '+S.items.length+' حركة');
     }catch(e){toast('الملف ده مش نسخة صحيحة');}
   };
@@ -1054,7 +1320,7 @@ function restore(file){
 }
 
 /* ---------- wiring ---------- */
-function renderAll(){renderHeader();renderLog();renderReport();renderAcc();}
+function renderAll(){renderHeader();renderLog();renderReport();renderAcc();renderSpend();renderObl();}
 function setView(v){
   ['add','log','rep','acc'].forEach(function(k){$('v-'+k).classList.toggle('on',k===v);});
   $('accFab').classList.toggle('on',v==='acc');
@@ -1086,7 +1352,7 @@ $('logFilter').onclick=function(e){
 };
 $('hdTotal').onclick=function(){S.disp=S.disp==='KWD'?'EGP':'KWD';save();renderAll();toast(S.disp==='KWD'?'باعرض بالدينار':'باعرض بالجنيه');};
 $('rateBtn').onclick=openSheet;
-$('rateClose').onclick=closeSheet;$('backdrop').onclick=function(){closeSheet();closeAcc();};
+$('rateClose').onclick=closeSheet;$('backdrop').onclick=function(){closeSheet();closeAcc();closeObl();closePay();};
 $('rateSave').onclick=function(){
   var v=parseAmt($('rateInput').value);
   if(!(v>10&&v<5000)){toast('اكتب سعر منطقي (مثال 172)');return;}
@@ -1103,6 +1369,13 @@ $('accFab').onclick=function(){openAcc(null);};
 $('accCancel').onclick=closeAcc;
 $('accSave').onclick=saveAccForm;
 $('accKindSeg').onclick=function(e){var b=e.target.closest('button');if(b)setAccKind(b.getAttribute('data-k'));};
+$('oblAdd').onclick=function(){openObl(null);};
+$('oblCancel').onclick=closeObl;
+$('oblSave').onclick=saveOblForm;
+$('scPayBtn').onclick=openPay;
+$('payCancel').onclick=closePay;
+$('paySave').onclick=savePayForm;
+$('paySeg').onclick=function(e){var b=e.target.closest('button');if(b)setPayMode(b.getAttribute('data-m'));};
 $('accBank').onchange=function(){var o=this.value==='__other';$('accBankOther').style.display=o?'block':'none';if(o)setTimeout(function(){$('accBankOther').focus();},60);};
 
 hydrate();setCur(S.cur);setType('out');
@@ -1112,7 +1385,7 @@ var stale=!S.rate.ts||(Date.now()-S.rate.ts>6*3600*1000);
 var noFx=!(S.fx&&S.fx.r&&S.fx.r.KWD);
 if(noFx||(!S.rate.manual&&stale)) fetchRate(false); else renderHeader();
 setInterval(function(){if(!S.rate.manual&&Date.now()-S.rate.ts>6*3600*1000)fetchRate(false);},30*60*1000);
-window.__app={state:S,acc:A,renderAll:renderAll,setView:setView,setType:setType,openAcc:openAcc,saveAccForm:saveAccForm,renderAcc:renderAcc,setAccKind:setAccKind,closeAcc:closeAcc};
+window.__app={state:S,acc:A,plan:P,renderAll:renderAll,setView:setView,setType:setType,openAcc:openAcc,saveAccForm:saveAccForm,renderAcc:renderAcc,setAccKind:setAccKind,closeAcc:closeAcc,renderSpend:renderSpend,renderObl:renderObl,spendCalc:spendCalc,openObl:openObl,saveOblForm:saveOblForm,openPay:openPay,savePayForm:savePayForm};
 })();
 </script>
 </body>
