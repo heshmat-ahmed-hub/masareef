@@ -271,6 +271,7 @@ main{padding:0 14px}
 .ol-acts button svg{width:16px;height:16px}
 .ol-acts button.del{background:#fdecec;color:var(--danger)}
 .seg3.seg2{grid-template-columns:1fr 1fr}
+.acc-add{width:100%;margin-top:12px}
 </style>
 </head>
 <body>
@@ -418,6 +419,7 @@ main{padding:0 14px}
         <div class="big" id="accTotal">0<small> ج.م</small></div>
         <div class="alt" id="accRate">الأسعار لسه مجاتش من النت</div>
       </div>
+      <button class="btn sm acc-add" id="accAdd">+ أضف حساب</button>
       <div id="accList"></div>
       <div class="card">
         <h2><span data-ic="loan"></span> الالتزامات اللي جايّة <span class="opt" id="oblTot"></span></h2>
@@ -436,7 +438,6 @@ main{padding:0 14px}
   </nav>
 </div>
 
-<button class="fab" id="accFab" aria-label="أضف حساب">+</button>
 <div class="backdrop" id="backdrop"></div>
 <div class="sheet" id="sheet">
   <div class="handle"></div>
@@ -1323,7 +1324,6 @@ function restore(file){
 function renderAll(){renderHeader();renderLog();renderReport();renderAcc();renderSpend();renderObl();}
 function setView(v){
   ['add','log','rep','acc'].forEach(function(k){$('v-'+k).classList.toggle('on',k===v);});
-  $('accFab').classList.toggle('on',v==='acc');
   var bs=document.querySelectorAll('.tabs button');
   for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on',bs[i].getAttribute('data-v')===v);
   renderAll();
@@ -1365,7 +1365,7 @@ $('backupBtn').onclick=backup;
 $('restoreBtn').onclick=function(){$('restoreFile').click();};
 $('restoreFile').onchange=function(){if(this.files&&this.files[0])restore(this.files[0]);this.value='';};
 
-$('accFab').onclick=function(){openAcc(null);};
+$('accAdd').onclick=function(){openAcc(null);};
 $('accCancel').onclick=closeAcc;
 $('accSave').onclick=saveAccForm;
 $('accKindSeg').onclick=function(e){var b=e.target.closest('button');if(b)setAccKind(b.getAttribute('data-k'));};
